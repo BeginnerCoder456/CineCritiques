@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CineCritique{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 0;">Account Settings</h2>
+<p style="margin-top: 4px; color: #888;">Manage your account settings and preferences.</p>
+
+<div class="settings-section">
+    <div class="tabs">
+        <button class="tab {% if active_tab == 'details' %}active{% endif %}" onclick="showTab(event, 'details')">My
+            Details</button>
+        <button class="tab {% if active_tab == 'profile' %}active{% endif %}"
+            onclick="showTab(event, 'profile')">Profile</button>
+        <button class="tab {% if active_tab == 'password' %}active{% endif %}"
+            onclick="showTab(event, 'password')">Password</button>
+        <button class="tab {% if active_tab == 'billing' %}active{% endif %}"
+            onclick="showTab(event, 'billing')">Billing</button>
+        {% if session.get('role') == 'admin' %}
+        <button class="tab {% if active_tab == 'admin' %}active{% endif %}"
+            onclick="showTab(event, 'admin')">Administrator</button>
+        <button class="tab {% if active_tab == 'analytics' %}active{% endif %}"
+            onclick="showTab(event, 'analytics')">Analytics</button>
+        {% endif %}
+    </div>
+
+    <!-- Include tab content -->
+    {% include 'dashboard/details_tab.html' %}
+    {% include 'dashboard/profile_tab.html' %}
+    {% include 'dashboard/password_tab.html' %}
+    {% include 'dashboard/billing_tab.html' %}
+
+    {% if session.get('role') == 'admin' %}
+    {% include 'dashboard/admin_tab.html' %}
+    {% include 'dashboard/analytics_tab.html' %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function showTab(evt, tabId) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].classList.remove("active");
+        }
+        tablinks = document.getElementsByClassName("tab");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].classList.remove("active");
+        }
+        document.getElementById(tabId).classList.add("active");
+        evt.currentTarget.classList.add("active");
+        // Update URL to keep tab on reload
+        const url = new URL(window.location);
+        url.searchParams.set('tab', tabId);
+        window.history.replaceState(null, '', url);
+    }
+
+    // On page load, activate correct tab from URL
+    window.onload = function () {
+        const params = new URLSearchParams(window.location.search);
+        const tab = params.get('tab') || 'details';
+        if (tab !== 'details') {
+            var tabBtn = document.querySelector('.tab[onclick*="' + tab + '"]');
+            if (tabBtn) tabBtn.click();
+        }
+    }
+</script>
+{% endblock %}

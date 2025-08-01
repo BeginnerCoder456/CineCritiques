@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ user_theme }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CineCritique - Your Movie Review Hub{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='placeholder.png') }}">
+    <style>
+        /* Theme toggle styles */
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 8px;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+
+        .theme-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Advanced search styles */
+        .search-filters {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 120px;
+        }
+
+        .filter-group label {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        /* Movie card enhancements */
+        .movie-card {
+            position: relative;
+        }
+
+        .movie-rating {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+
+        .movie-genre {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            margin: 5px 0;
+        }
+
+        .movie-actions {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+
+        .action-btn.active {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        /* Profile dropdown styles */
+        .profile-dropdown {
+            position: relative;
+            display: inline-block;
+            margin-left: 15px;
+        }
+
+        .profile-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f7bfc7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-initial {
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .profile-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            min-width: 200px;
+        }
+
+        .profile-menu a {
+            display: block;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: var(--text-color);
+            transition: background-color 0.2s;
+        }
+
+        .profile-menu a:hover {
+            background: var(--bg-secondary);
+        }
+
+        .profile-info {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .profile-info strong {
+            display: block;
+            color: var(--text-color);
+        }
+
+        .profile-info small {
+            color: var(--text-secondary);
+        }
+
+        .profile-menu hr {
+            margin: 0;
+            border: none;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .theme-toggle-guest {
+            display: flex;
+            align-items: center;
+            margin-left: 10px;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <div class="navbar-left">
+            <span class="logo">🎬 CineCritique</span>
+        </div>
+        <div class="navbar-right">
+            {% if user_info.is_logged_in %}
+            <div class="nav-links">
+                <a href="/" style="text-decoration:none"><button class="login-btn">Home</button></a>
+                <a href="/trending" style="text-decoration:none"><button class="login-btn">Trending</button></a>
+                <a href="/dashboard" style="text-decoration:none"><button class="login-btn">Dashboard</button></a>
+                {% if user_info.is_admin %}
+                <a href="/admin" style="text-decoration:none"><button class="login-btn">Admin</button></a>
+                {% endif %}
+                <a href="/logout" style="text-decoration:none"><button class="login-btn">Logout</button></a>
+            </div>
+            <div class="profile-dropdown">
+                <div class="profile-circle" onclick="toggleProfileMenu()">
+                    <img src="{{ url_for('static', filename=user_info.profile_pic or 'placeholder.png') }}"
+                        alt="Profile" class="profile-img">
+                    <span class="profile-initial">{{ (user_info.full_name or user_info.username or 'U')[0].upper()
+                        }}</span>
+                </div>
+                <div class="profile-menu" id="profileMenu">
+                    <div class="profile-info">
+                        <strong>{{ user_info.full_name or user_info.username }}</strong>
+                        <small>{{ user_info.email or '' }}</small>
+                    </div>
+                    <hr>
+                    <a href="/favorites">❤️ My Favorites</a>
+                    <a href="/watchlist">📋 My Watchlist</a>
+                    <a href="/dashboard">⚙️ Account Settings</a>
+                    <a href="#" onclick="toggleTheme(); return false;">
+                        <span id="theme-menu-icon">{{ '🌙 Dark Mode' if user_theme == 'light' else '☀️ Light Mode'
+                            }}</span>
+                    </a>
+                    {% if user_info.is_admin %}
+                    <a href="/admin">🔧 Admin Panel</a>
+                    {% endif %}
+                    <hr>
+                    <a href="/logout">🚪 Sign Out</a>
+                </div>
+            </div>
+            {% else %}
+            <div class="nav-links">
+                <a href="/" style="text-decoration:none"><button class="login-btn">Home</button></a>
+                <a href="/trending" style="text-decoration:none"><button class="login-btn">Trending</button></a>
+                <a href="/login" style="text-decoration:none"><button class="login-btn">Log in</button></a>
+                <a href="/register" style="text-decoration:none"><button class="login-btn">Register</button></a>
+            </div>
+            <div class="theme-toggle-guest">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                    <span id="theme-icon">{{ '🌙' if user_theme == 'light' else '☀️' }}</span>
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div style="margin: 16px 32px;">
+        {% for category, message in messages %}
+        <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <div class="section">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Base JavaScript -->
+    <script>
+        // Auto-hide flash messages after 5 seconds
+        setTimeout(function () {
+            const messages = document.querySelectorAll('.message');
+            messages.forEach(msg => {
+                msg.style.opacity = '0';
+                msg.style.transform = 'translateY(-20px)';
+                setTimeout(() => msg.remove(), 300);
+            });
+        }, 5000);
+
+        // Theme toggle functionality
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+
+            // Update both icons
+            const themeIcon = document.getElementById('theme-icon');
+            const themeMenuIcon = document.getElementById('theme-menu-icon');
+
+            if (themeIcon) {
+                themeIcon.textContent = newTheme === 'light' ? '🌙' : '☀️';
+            }
+
+            if (themeMenuIcon) {
+                themeMenuIcon.textContent = newTheme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode';
+            }
+
+            // Save theme preference if logged in
+            {% if user_info.is_logged_in %}
+            fetch('/api/set-theme', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ theme: newTheme })
+            });
+            {% else %}
+            localStorage.setItem('theme', newTheme);
+            {% endif %}
+        }
+
+        // Load theme preference for non-logged-in users
+        {% if not user_info.is_logged_in %}
+        document.addEventListener('DOMContentLoaded', function () {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeIcon = document.getElementById('theme-icon');
+            if (themeIcon) {
+                themeIcon.textContent = savedTheme === 'light' ? '🌙' : '☀️';
+            }
+        });
+        {% endif %}
+
+        // Movie action functions
+        function toggleFavorite(movieId, button) {
+            {% if user_info.is_logged_in %}
+            fetch('/api/toggle-favorite', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ movie_id: movieId })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        button.classList.toggle('active', data.is_favorite);
+                        button.textContent = data.is_favorite ? '❤️' : '🤍';
+                        showNotification(data.message);
+                    }
+                });
+            {% else %}
+            showNotification('Please log in to add favorites');
+            {% endif %}
+        }
+
+        function toggleWatchlist(movieId, button) {
+            {% if user_info.is_logged_in %}
+            fetch('/api/toggle-watchlist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ movie_id: movieId })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        button.classList.toggle('active', data.is_in_watchlist);
+                        button.textContent = data.is_in_watchlist ? '📋' : '📝';
+                        showNotification(data.message);
+                    }
+                });
+            {% else %}
+            showNotification('Please log in to add to watchlist');
+            {% endif %}
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'message success';
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.zIndex = '9999';
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Profile dropdown functionality
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profileMenu');
+            if (menu) {
+                menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+            const dropdown = document.querySelector('.profile-dropdown');
+            const menu = document.getElementById('profileMenu');
+            if (dropdown && menu && !dropdown.contains(event.target)) {
+                menu.style.display = 'none';
+            }
+        });
+
+        // Handle profile picture display
+        document.addEventListener('DOMContentLoaded', function () {
+            const profileImg = document.querySelector('.profile-img');
+            const profileInitial = document.querySelector('.profile-initial');
+
+            if (profileImg && profileInitial) {
+                // Hide initial if image loads successfully and is not placeholder
+                profileImg.onload = function () {
+                    if (this.src && !this.src.includes('placeholder.png')) {
+                        profileInitial.style.display = 'none';
+                    } else {
+                        profileInitial.style.display = 'flex';
+                    }
+                };
+
+                // Show initial if image fails to load
+                profileImg.onerror = function () {
+                    profileInitial.style.display = 'flex';
+                };
+            }
+        });
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

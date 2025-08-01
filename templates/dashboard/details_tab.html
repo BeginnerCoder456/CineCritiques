@@ -1,0 +1,17 @@
+<div id="details" class="tab-content {% if active_tab == 'details' %}active{% endif %}">
+    <h3>My Details</h3>
+    <form method="post">
+        <label>Full Name</label>
+        <input type="text" name="full_name" value="{{ session['full_name'] }}" required>
+        <label>Email</label>
+        <input type="email" name="email" value="{{ session['email'] }}" required>
+        <label>Username</label>
+        <input type="text" value="{{ session['username'] }}" disabled>
+        <label>Role</label>
+        <input type="text" value="{{ session['role'] }}" disabled>
+        <label>Join Date</label>
+        <input type="text" value="{{ session['join_date'] }}" disabled>
+        <button class="login-btn" type="submit" name="update_details">Save Changes</button>
+    </form>
+    <p>{{ msg if active_tab == 'details' else '' }}</p>
+</div>

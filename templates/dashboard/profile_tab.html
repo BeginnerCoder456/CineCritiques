@@ -1,0 +1,15 @@
+<div id="profile" class="tab-content {% if active_tab == 'profile' %}active{% endif %}">
+    <h3>Profile</h3>
+    <form method="post" enctype="multipart/form-data">
+        <label>Profile Picture</label><br>
+        <img src="{{ profile_pic_url }}" alt="Profile Picture"
+            style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:10px;"><br>
+        <input type="file" name="profile_pic" accept="image/*">
+        <label>Bio</label>
+        <textarea rows="3" name="bio" placeholder="Tell us about yourself...">{{ session['bio'] }}</textarea>
+        <label>Contact Number</label>
+        <input type="text" name="contact_number" value="{{ session['contact_number'] }}">
+        <button class="login-btn" type="submit" name="update_profile">Save Changes</button>
+    </form>
+    <p>{{ msg if active_tab == 'profile' else '' }}</p>
+</div>

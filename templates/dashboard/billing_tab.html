@@ -1,0 +1,102 @@
+<div id="billing" class="tab-content {% if active_tab == 'billing' %}active{% endif %}">
+    <h3>Billing Information</h3>
+
+    {% if user_billing %}
+    <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h4 style="margin: 0;">Current Payment Method</h4>
+            <form method="post" style="display: inline;"
+                onsubmit="return confirm('⚠️ Are you sure you want to delete this payment method?\\n\\nThis will permanently remove your saved card information and cannot be undone.');">
+                <button type="submit" name="delete_billing" class="danger-btn"
+                    style="padding: 8px 16px; font-size: 0.9em; border-radius: 6px;">
+                    🗑️ Delete Card
+                </button>
+            </form>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+            <div>
+                <strong>Card:</strong> **** **** **** {{ user_billing[0] }}
+            </div>
+            <div>
+                <strong>Name:</strong> {{ user_billing[1] }}
+            </div>
+            <div>
+                <strong>Expires:</strong> {{ user_billing[2] }}
+            </div>
+        </div>
+        <div style="margin-top: 12px;">
+            <strong>Billing Address:</strong><br>
+            {{ user_billing[3] }}
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post">
+        <h4>{% if user_billing %}Update{% else %}Add{% endif %} Payment Method</h4>
+        <div class="form-group">
+            <label>Card Number</label>
+            <input type="text" name="card_number" placeholder="1234 5678 9012 3456" required maxlength="19"
+                oninput="this.value = this.value.replace(/\s/g, '').replace(/(\d{4})/g, '$1 ').trim();">
+            <small style="color: #666;">Only last 4 digits will be stored for security</small>
+        </div>
+        <div class="form-group">
+            <label>Cardholder Name</label>
+            <input type="text" name="card_name" value="{{ user_billing[1] if user_billing else '' }}" required>
+        </div>
+        <div class="form-group">
+            <label>Expiry Date</label>
+            <input type="text" name="expiry_date" placeholder="MM/YY"
+                value="{{ user_billing[2] if user_billing else '' }}" required maxlength="5"
+                oninput="this.value = this.value.replace(/\D/g, '').replace(/(\d{2})(\d)/, '$1/$2');">
+        </div>
+        <div class="form-group">
+            <label>Billing Address</label>
+            <textarea name="billing_address" rows="3" placeholder="123 Main St, City, State, ZIP, Country"
+                required>{{ user_billing[3] if user_billing else '' }}</textarea>
+        </div>
+        <button class="login-btn" type="submit" name="update_billing">{% if user_billing %}Update{% else %}Add{% endif
+            %} Payment Method</button>
+    </form>
+    <p>{{ msg if active_tab == 'billing' else '' }}</p>
+
+    <h3 style="margin-top: 32px;">Billing History</h3>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
+            <thead>
+                <tr style="background-color: #f8f9fa;">
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Date</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Amount</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Status</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Description</th>
+                    <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Invoice</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in billing_history %}
+                <tr>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">{{ transaction.date }}</td>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">{{ transaction.amount }}</td>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">
+                        <span style="padding: 4px 8px; border-radius: 4px; font-size: 0.8em; 
+                              {% if transaction.status == 'Paid' %}background-color: #d4edda; color: #155724;
+                              {% elif transaction.status == 'Failed' %}background-color: #f8d7da; color: #721c24;
+                              {% else %}background-color: #fff3cd; color: #856404;{% endif %}">
+                            {{ transaction.status }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">{{ transaction.description }}</td>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">
+                        <a href="#" style="color: #007bff; text-decoration: none;">View PDF</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if not billing_history %}
+    <div style="text-align: center; padding: 32px; color: #666;">
+        <p>No billing history available yet.</p>
+    </div>
+    {% endif %}
+</div>

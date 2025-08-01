@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}CineCritique - Discover Amazing Movies{% endblock %}
+
+{% block content %}
+{{ welcome_msg|safe }}
+
+<div style="margin-bottom: 32px;">
+    <h1 style="font-size: 3em; font-weight: 800; color: #231818; margin-bottom: 8px; text-align: center;">
+        🎬 Discover Amazing Movies
+    </h1>
+    <p style="text-align: center; color: #666; font-size: 1.2em; margin-bottom: 32px;">
+        Your ultimate destination for movie reviews and ratings
+    </p>
+    <form method="get" style="max-width: 600px; margin: 0 auto; display: flex; gap: 12px;">
+        <input class="search-bar" type="text" name="q" placeholder="Search for movies..."
+            value="{{ request.args.get('q', '') }}" style="flex: 1;">
+        <button class="login-btn" type="submit">🔍 Search</button>
+    </form>
+</div>
+
+{{ search_results_msg|safe }}
+
+{% if not section_movies %}
+<div style="text-align: center; padding: 48px; color: #666;">
+    <h3>No movies available yet.</h3>
+    {% if session.get('role') == 'admin' %}
+    <p>As an admin, you can <a href="/add_movie" style="color: #f7bfc7;">add some movies</a> to get started!</p>
+    {% else %}
+    <p>Check back soon for new movie additions!</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% for section, movies in section_movies.items() %}
+<div class="section-title">{{ section }}</div>
+<div class="movie-row">
+    {% for movie in movies %}
+    <a href="/movie/{{ movie.slug }}" style="text-decoration:none;color:inherit;">
+        <div class="movie-card" style="cursor:pointer;">
+            <img src="{{ movie.img }}" alt="{{ movie.title }}" loading="lazy">
+            <div class="movie-title">{{ movie.title }}</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endfor %}
+
+{% if section_movies and not request.args.get('q') %}
+<div
+    style="text-align: center; margin-top: 48px; padding: 32px; background: linear-gradient(135deg, #fff, #f8f9fa); border-radius: 16px;">
+    <h3 style="color: #231818; margin-bottom: 16px;">Ready to Share Your Opinion?</h3>
+    <p style="color: #666; margin-bottom: 24px;">Join our community of movie enthusiasts and start reviewing!</p>
+    {% if not session.get('user_id') %}
+    <a href="/register" style="text-decoration: none;">
+        <button class="login-btn" style="font-size: 1.1em; padding: 16px 32px;">Get Started - It's Free!</button>
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

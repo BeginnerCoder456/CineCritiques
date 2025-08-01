@@ -1,0 +1,32 @@
+<div id="admin" class="tab-content {% if active_tab == 'admin' %}active{% endif %}">
+    <h3>Administrator</h3>
+    <div style="display:flex;flex-direction:column;gap:16px;max-width:320px;">
+        <a href="/add_movie"><button class="login-btn" style="width:100%;">Create Movie</button></a>
+        <a href="/import_movies"><button class="login-btn" style="width:100%;">Import Live Movies</button></a>
+        <a href="/delete_movie"><button class="danger-btn" style="width:100%;">Delete Movie</button></a>
+        <a href="/manage_sections"><button class="login-btn" style="width:100%;">Manage Sections</button></a>
+        <a href="/admin_tools"><button class="login-btn" style="width:100%;">Database Tools</button></a>
+        <a href="/remove_all_movies"><button class="danger-btn" style="width:100%;">Remove All Movies</button></a>
+    </div>
+    <hr>
+    <h4>Quick Stats</h4>
+    {% set analytics = get_analytics_data() %}
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 16px;">
+        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5em; font-weight: bold; color: #007bff;">{{ analytics.total_movies }}</div>
+            <div style="color: #666; font-size: 0.8em;">Movies</div>
+        </div>
+        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5em; font-weight: bold; color: #28a745;">{{ analytics.total_reviews }}</div>
+            <div style="color: #666; font-size: 0.8em;">Reviews</div>
+        </div>
+        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5em; font-weight: bold; color: #ffc107;">{{ analytics.total_users }}</div>
+            <div style="color: #666; font-size: 0.8em;">Users</div>
+        </div>
+    </div>
+    <p style="margin-top: 16px; color: #666; font-size: 0.9em;">
+        📊 For detailed analytics and charts, check the <strong>Analytics</strong> tab above.
+    </p>
+</div>

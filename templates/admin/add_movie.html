@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Add Movie - Admin{% endblock %}
+
+{% block content %}
+<div class="settings-section" style="max-width: 600px;">
+    <h2>Add New Movie</h2>
+    <p style="color: #666; margin-bottom: 24px;">Add a new movie to the platform</p>
+
+    <form method="post" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>Movie Title *</label>
+            <input type="text" name="title" required>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" rows="4" placeholder="Brief description of the movie..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Section/Category</label>
+            <select name="section">
+                <option value="General">General Movies</option>
+                <option value="New Releases">New Releases</option>
+                <option value="New to Stream">New to Stream</option>
+                <option value="Action & Adventure">Action & Adventure</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Drama">Drama</option>
+                <option value="Horror">Horror</option>
+                <option value="Sci-Fi">Science Fiction</option>
+                <option value="Romance">Romance</option>
+                <option value="Animation">Animation</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Movie Poster</label>
+            <input type="file" name="poster" accept="image/*">
+            <small>Optional - Upload a poster image for the movie</small>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="new_release" style="width: auto; margin-right: 8px;">
+                Mark as New Release
+            </label>
+        </div>
+
+        <button type="submit" class="login-btn" style="width: 100%; margin-top: 16px;">Add Movie</button>
+    </form>
+
+    <div style="margin-top: 24px; text-align: center;">
+        <a href="/dashboard?tab=admin" style="color: #667eea; text-decoration: none;">← Back to Admin Panel</a>
+    </div>
+</div>
+{% endblock %}

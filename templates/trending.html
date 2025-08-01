@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Trending Movies - CineCritique{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 30px;">
+    <h1 style="font-size: 2.5em; color: var(--text-color); margin-bottom: 10px;">🔥 Trending Movies</h1>
+    <p style="color: var(--text-secondary);">Most popular movies based on recent activity and views</p>
+</div>
+
+{% if movies %}
+<div class="movie-container">
+    {% for movie in movies %}
+    <div class="movie-card" onclick="window.location.href='/movie/{{ movie.id }}'">
+        <img src="{{ movie.img }}" alt="{{ movie.title }}" loading="lazy">
+
+        <!-- Trending Badge -->
+        <div class="trending-badge">
+            #{{ loop.index }}
+        </div>
+
+        <!-- Movie Rating Badge -->
+        {% if movie.imdb_rating %}
+        <div class="movie-rating" style="top: 50px;">
+            ⭐ {{ "%.1f"|format(movie.imdb_rating) }}
+        </div>
+        {% endif %}
+
+        <!-- Movie Actions -->
+        {% if user_info.is_logged_in %}
+        <div class="movie-actions" onclick="event.stopPropagation()">
+            <button class="action-btn" onclick="toggleFavorite({{ movie.id }}, this)" title="Add to Favorites">
+                🤍
+            </button>
+            <button class="action-btn" onclick="toggleWatchlist({{ movie.id }}, this)" title="Add to Watchlist">
+                📝
+            </button>
+        </div>
+        {% endif %}
+
+        <div class="movie-info">
+            <h3 class="movie-title">{{ movie.title }}</h3>
+
+            {% if movie.genre %}
+            <div class="movie-genre">{{ movie.genre }}</div>
+            {% endif %}
+
+            <div class="movie-meta">
+                {% if movie.release_year %}
+                <span>{{ movie.release_year }}</span>
+                {% endif %}
+
+                {% if movie.avg_rating > 0 %}
+                <span>★ {{ "%.1f"|format(movie.avg_rating) }}</span>
+                {% endif %}
+
+                {% if movie.review_count > 0 %}
+                <span>{{ movie.review_count }} review{{ 's' if movie.review_count != 1 else '' }}</span>
+                {% endif %}
+
+                <span>🔥 {{ "%.1f"|format(movie.trending_score) }}</span>
+                <span>👁 {{ movie.view_count }}</span>
+            </div>
+
+            {% if movie.description %}
+            <p class="movie-description">{{ movie.description[:100] }}{{ '...' if movie.description|length > 100 else ''
+                }}</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align: center; padding: 60px; color: var(--text-secondary);">
+    <div style="font-size: 4em; margin-bottom: 20px;">📈</div>
+    <h3>No trending data yet!</h3>
+    <p>Movies will appear here as they gain popularity through views and reviews.</p>
+    <a href="/" class="login-btn" style="margin-top: 20px;">Browse Movies</a>
+</div>
+{% endif %}
+
+<style>
+    .movie-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .movie-card {
+        background: var(--card-bg);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .movie-card img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+    }
+
+    .trending-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: linear-gradient(45deg, #ff6b6b, #ff8787);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 15px;
+        font-weight: bold;
+        font-size: 0.9em;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .movie-info {
+        padding: 15px;
+    }
+
+    .movie-title {
+        font-size: 1.1em;
+        margin: 0 0 10px 0;
+        color: var(--text-color);
+    }
+
+    .movie-genre {
+        font-size: 0.8em;
+        color: var(--text-secondary);
+        margin: 5px 0;
+    }
+
+    .movie-meta {
+        display: flex;
+        gap: 10px;
+        font-size: 0.85em;
+        color: var(--text-secondary);
+        margin: 8px 0;
+        flex-wrap: wrap;
+    }
+
+    .movie-meta span {
+        background: var(--bg-secondary);
+        padding: 2px 6px;
+        border-radius: 3px;
+    }
+
+    .movie-description {
+        font-size: 0.9em;
+        color: var(--text-secondary);
+        line-height: 1.4;
+        margin: 10px 0 0 0;
+    }
+</style>
+{% endblock %}
